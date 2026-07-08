@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException  } from '@nestjs/common';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -20,16 +20,17 @@ export class CoursesService {
     return this.courseRepository.find();
   }
 
-  async findOne(id: string): Promise<Course | null> {
-    return this.courseRepository.findOneBy({ id });
+  async findOne(id: string): Promise<Course> {
+    const course = await this.courseRepository.findOneBy({ id });
+    if (!course) {
+      throw new NotFoundException(`Course with ID ${id} not found`);
+    }
+    return course;
   }
 
-  async update(id: string, updateCourseDto: UpdateCourseDto): Promise<Course | null> {
+  async update(id: string, updateCourseDto: UpdateCourseDto): Promise<Course> {
     const course = await this.findOne(id);
-    if (!course) {
-      return null;
-    }
-    Object.assign(course, updateCourseDto);
+    this.courseRepository.merge(course, updateCourseDto);
     return this.courseRepository.save(course);
   }
 
