@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException  } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, OnApplicationBootstrap  } from '@nestjs/common';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -6,11 +6,17 @@ import { Course } from './entities/course.entity';
 import { Repository } from 'typeorm';
 
 @Injectable()
-export class CoursesService {
+export class CoursesService implements OnApplicationBootstrap {
+  private readonly logger = new Logger(CoursesService.name);
+
   constructor(
     @InjectRepository(Course)
     private readonly courseRepository: Repository<Course>,
   ) {}
+  
+  async onApplicationBootstrap() {
+      this.logger.log('CoursesService has been initialized and is ready to handle requests.');
+  }
 
   async create(createCourseDto: CreateCourseDto): Promise<Course> {
     return this.courseRepository.save(createCourseDto);

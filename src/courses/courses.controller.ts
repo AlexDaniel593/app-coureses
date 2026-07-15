@@ -1,34 +1,36 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
+import { MessagePattern } from '@nestjs/microservices';
+import { coursesMessagePatterns } from 'src/constants';
 
-@Controller('courses')
+@Controller()
 export class CoursesController {
   constructor(private readonly coursesService: CoursesService) {}
 
-  @Post()
-  create(@Body() createCourseDto: CreateCourseDto) {
+  @MessagePattern({ cmd: coursesMessagePatterns.CREATE_COURSE })
+  create(createCourseDto: CreateCourseDto) {
     return this.coursesService.create(createCourseDto);
   }
 
-  @Get()
+  @MessagePattern({ cmd: coursesMessagePatterns.GET_ALL_COURSES })
   findAll() {
     return this.coursesService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.coursesService.findOne(id);
+  @MessagePattern({ cmd: coursesMessagePatterns.GET_ONE_COURSE })
+  findOne(data: { id: string }) {
+    return this.coursesService.findOne(data.id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateCourseDto: UpdateCourseDto) {
-    return this.coursesService.update(id, updateCourseDto);
+  @MessagePattern({ cmd: coursesMessagePatterns.UPDATE_COURSE })
+  update(data: { id: string } & UpdateCourseDto) {
+    return this.coursesService.update(data.id, data);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.coursesService.remove(id);
+  @MessagePattern({ cmd: coursesMessagePatterns.REMOVE_COURSE })
+  remove(data: { id: string }) {
+    return this.coursesService.remove(data.id);
   }
 }
